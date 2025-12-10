@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Vaccination Tracker System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-r from-blue-100 via-green-50 to-purple-100 p-4">
+  <div class="max-w-xl mx-auto bg-white shadow-xl rounded-3xl p-8 border-4 border-blue-200 transition">
+    <h1 class="text-3xl font-extrabold mb-6 text-center text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 animate-pulse">
+      💉 Vaccination Tracker System
+    </h1>
+    
+    <!-- Child Info -->
+    <div class="mb-8">
+      <h2 class="text-xl font-bold mb-3 text-blue-700">Child Details</h2>
+      <div class="grid grid-cols-1 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700">Child ID</label>
+          <input type="text" id="childId" readonly class="w-full border-2 border-blue-300 rounded-xl px-3 py-2 bg-blue-50 font-mono" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700">Full Name</label>
+          <input type="text" id="childName" class="w-full border-2 border-blue-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-400" required />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700">Date of Birth</label>
+          <input type="date" id="dob" class="w-full border-2 border-blue-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-400" required />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700">Gender</label>
+          <select id="gender" class="w-full border-2 border-blue-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-400">
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Parent Info -->
+    <div class="mb-8">
+      <h2 class="text-xl font-bold mb-3 text-purple-700">Parent / Guardian Contact</h2>
+      <div class="grid grid-cols-1 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700">Parent Name</label>
+          <input type="text" id="parentName" class="w-full border-2 border-purple-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-purple-400" required />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700">Phone Number</label>
+          <input type="text" id="phone" class="w-full border-2 border-purple-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-purple-400" required />
+        </div>
+      </div>
+    </div>
+    
+    <!-- QR Code -->
+    <div class="mb-8 text-center">
+      <h2 class="text-xl font-bold mb-3 text-blue-700">QR Code</h2>
+      <div id="qrcode" class="inline-flex items-center justify-center border-4 border-blue-300 rounded-2xl p-4 bg-white shadow-md"></div>
+    </div>
+    
+    <!-- Buttons -->
+    <button id="registerBtn" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-3 rounded-xl shadow-lg hover:from-purple-600 hover:to-blue-600 transform hover:scale-105 transition">
+      Register
+    </button>
+
+    <!-- Home Button -->
+    <a href="fine.html" class="block mt-4 text-center w-full bg-gradient-to-r from-green-500 to-teal-600 text-white font-bold py-3 rounded-xl shadow-lg hover:from-teal-600 hover:to-green-500 transform hover:scale-105 transition">
+      Home
+    </a>
+  </div>
+
+  <script>
+    // Auto-generate Child ID on load
+    document.getElementById("childId").value = "C" + Date.now().toString().slice(-6);
+
+    document.getElementById("registerBtn").addEventListener("click", function () {
+      const childId = document.getElementById("childId").value;
+      const name = document.getElementById("childName").value;
+      const dob = document.getElementById("dob").value;
+      const gender = document.getElementById("gender").value;
+      const parentName = document.getElementById("parentName").value;
+      const phone = document.getElementById("phone").value;
+
+      const qrText = 
+`Vaccination Tracker System
+-------------------------
+Child ID: ${childId}
+Name: ${name}
+DOB: ${dob}
+Gender: ${gender}
+Parent: ${parentName}
+Phone: ${phone}`;
+
+      const qrcodeBox = document.getElementById("qrcode");
+      qrcodeBox.innerHTML = "";
+      new QRCode(qrcodeBox, {
+        text: qrText,
+        width: 160,
+        height: 160,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    });
+  </script>
+</body>
+</html>

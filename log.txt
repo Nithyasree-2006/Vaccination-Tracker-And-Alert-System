@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Login Page</title>
+  <style>
+    :root{--bg:#f4f7fb;--card:#ffffff;--accent:#4f46e5;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%)}
+    .card{width:100%;max-width:420px;background:var(--card);padding:28px;border-radius:12px;box-shadow:0 10px 25px rgba(15,23,42,0.08)}
+    h1{margin:0 0 8px;font-size:20px;color:#0f172a}
+    p.lead{margin:0 0 20px;color:var(--muted);font-size:14px}
+    label{display:block;font-size:13px;color:#334155;margin-bottom:6px}
+    input[type=text],input[type=password],input[type=email]{width:100%;padding:10px 12px;border:1px solid #e6edf3;border-radius:8px;font-size:14px}
+    .actions{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+    .btn:active{transform:translateY(1px)}
+    .muted{color:var(--muted);font-size:13px}
+    .error{color:#b91c1c;font-size:13px;margin-top:8px}
+    .success{color:#065f46;font-size:13px;margin-top:8px}
+    .password-field{position:relative}
+    .toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;padding:6px;cursor:pointer;font-size:13px;color:var(--muted)}
+    .note{font-size:12px;color:#475569;margin-top:12px}
+  </style>
+</head>
+<body>
+
+  <!-- FIXED: action="javascript:void(0)" to stop GET /login -->
+  <form class="card" id="loginForm" method="POST" action="javascript:void(0)" autocomplete="off">
+
+    <div>
+      <h1>Welcome back</h1>
+      <p class="lead">Sign in to your account</p>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <label for="username">Username or email</label>
+      <input id="username" name="username" type="text" required />
+    </div>
+
+    <div style="margin-bottom:6px" class="password-field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required />
+      <button type="button" class="toggle" id="pwToggle">Show</button>
+    </div>
+
+    <div class="actions">
+      <label style="display:flex;align-items:center;gap:8px">
+        <input type="checkbox" id="remember" />
+        <span class="muted">Remember me</span>
+      </label>
+      <a href="#" class="muted" style="text-decoration:none">Forgot?</a>
+    </div>
+
+    <div style="margin-top:18px;display:flex;gap:10px;align-items:center">
+      <button class="btn" type="submit">Sign in</button>
+      <div style="flex:1" class="note">Backend connected version</div>
+    </div>
+
+    <div id="message" role="status"></div>
+  </form>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const pw = document.getElementById('password');
+    const toggle = document.getElementById('pwToggle');
+    const msg = document.getElementById('message');
+
+    // Password toggle
+    toggle.addEventListener('click', () => {
+      const hide = pw.type === 'password';
+      pw.type = hide ? 'text' : 'password';
+      toggle.textContent = hide ? 'Hide' : 'Show';
+    });
+
+    // MAIN LOGIN HANDLER
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();  // IMPORTANT — stops GET /login
+      msg.textContent = "";
+      msg.className = "";
+
+      const username = form.username.value.trim();
+      const password = form.password.value;
+
+      // Validation
+      if (username.length < 2) {
+        msg.textContent = "Please enter a valid username.";
+        msg.className = "error";
+        return;
+      }
+      if (password.length < 3) {
+        msg.textContent = "Password must be at least 3 characters.";
+        msg.className = "error";
+        return;
+      }
+
+      // Send to Backend
+      try {
+        const response = await fetch("http://localhost:3000/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          msg.textContent = "Login successful!";
+          msg.className = "success";
+          setTimeout(() => {
+            alert("Redirecting to dashboard...");
+          }, 500);
+        } else {
+          msg.textContent = result.message;
+          msg.className = "error";
+        }
+
+      } catch (err) {
+        msg.textContent = "⚠ Backend not connected. Start Node.js server.";
+        msg.className = "error";
+      }
+    });
+  </script>
+</body>
+</html>

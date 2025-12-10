@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vaccination Tracker - Scan QR Code</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f8faff;
+    }
+    #qr-reader {
+      width: 100%;
+      max-width: 400px;
+      margin: 20px auto;
+    }
+    .container {
+      display: flex;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .left, .right {
+      flex: 1;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    #scan-result p {
+      margin: 8px 0;
+      padding: 6px;
+      background: #f1faff;
+      border-radius: 4px;
+      border-left: 4px solid #2196F3;
+    }
+    h2 { color: #2196F3; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 0.9rem;
+    }
+    table, th, td { border: 1px solid #999; padding: 6px; text-align: left; }
+    th { background: #2196F3; color: white; }
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      margin: 10px 5px 0 0;
+      color: white;
+    }
+    .edit-btn { background: #ff9800; }
+    .update-btn { background: #4caf50; }
+    .btns { margin-top: 15px; }
+    input {
+      width: 95%;
+      padding: 6px;
+      margin: 4px 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    #scanBtn { display: block; margin: 0 auto; background: #2196F3; }
+    #done-section { margin-top: 20px; padding: 10px; background: #e8f5e9; border-left: 5px solid #4caf50; border-radius: 6px; }
+    #done-section h3 { margin: 0 0 10px 0; color: #4caf50; }
+    #done-section ul { margin: 0; padding-left: 20px; }
+    #newVaccination { width: 80%; padding: 6px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <button id="scanBtn">📷 Scan QR Code</button>
+  <div id="qr-reader" style="display:none;"></div>
+
+  <div class="container" id="dataContainer" style="display:none;">
+    <div class="left">
+      <h2>Scanned Patient Data</h2>
+      <div id="scan-result"></div>
+
+      <div id="done-section">
+        <h3>✅ Vaccination Done</h3>
+        <ul id="done-list">
+          <li>No records yet</li>
+        </ul>
+
+        <input type="text" id="newVaccination" placeholder="Add new vaccination">
+        <button class="update-btn" id="addVaccinationBtn">➕ Add</button>
+
+        <div class="btns">
+          <button class="edit-btn" id="doneEditBtn">✏️ Edit Vaccination</button>
+          <button class="update-btn" id="doneUpdateBtn" style="display:none;">✅ Update Vaccination</button>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button class="edit-btn" id="editBtn">✏️ Edit Patient</button>
+        <button class="update-btn" id="updateBtn" style="display:none;">✅ Update Patient</button>
+      </div>
+    </div>
+
+    <div class="right">
+      <h2>Baby Vaccination Schedule (0–12 Years)</h2>
+      <table>
+        <tr><th>Age</th><th>Vaccine</th></tr>
+        <tr><td>At Birth</td><td>BCG, OPV-0, Hepatitis B-1</td></tr>
+        <tr><td>6 Weeks</td><td>DTP-1, IPV-1, Hepatitis B-2, Hib-1, Rotavirus-1, PCV-1</td></tr>
+        <tr><td>10 Weeks</td><td>DTP-2, IPV-2, Hib-2, Rotavirus-2, PCV-2</td></tr>
+        <tr><td>14 Weeks</td><td>DTP-3, IPV-3, Hepatitis B-3, Hib-3, Rotavirus-3, PCV-3</td></tr>
+        <tr><td>6 Months</td><td>Influenza (annual)</td></tr>
+        <tr><td>9 Months</td><td>Measles / MMR-1, Yellow Fever (if needed)</td></tr>
+        <tr><td>12 Months</td><td>Hepatitis A-1</td></tr>
+        <tr><td>15 Months</td><td>MMR-2, Varicella-1, PCV Booster</td></tr>
+        <tr><td>16–18 Months</td><td>DTP Booster-1, IPV Booster-1, Hib Booster, Hepatitis A-2</td></tr>
+        <tr><td>2 Years</td><td>Typhoid Conjugate Vaccine</td></tr>
+        <tr><td>4–6 Years</td><td>DTP Booster-2, IPV Booster-2, MMR-3, Varicella-2</td></tr>
+        <tr><td>9–15 Years</td><td>HPV (2 doses for girls)</td></tr>
+        <tr><td>10–12 Years</td><td>Tdap/Td Booster</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const scanBtn = document.getElementById("scanBtn");
+    const qrReader = document.getElementById("qr-reader");
+    const scanResult = document.getElementById("scan-result");
+    const dataContainer = document.getElementById("dataContainer");
+    const editBtn = document.getElementById("editBtn");
+    const updateBtn = document.getElementById("updateBtn");
+    const doneList = document.getElementById("done-list");
+    const doneEditBtn = document.getElementById("doneEditBtn");
+    const doneUpdateBtn = document.getElementById("doneUpdateBtn");
+    const addVaccinationBtn = document.getElementById("addVaccinationBtn");
+    const newVaccinationInput = document.getElementById("newVaccination");
+
+    let html5QrcodeScanner;
+    let parsedData = {};
+    let vaccinationDone = ["At Birth: BCG, OPV-0 ✅", "6 Weeks: DTP-1, IPV-1 ✅"];
+
+    scanBtn.addEventListener("click", () => {
+      scanBtn.style.display = "none";
+      qrReader.style.display = "block";
+      scanResult.innerHTML = "";
+      dataContainer.style.display = "none";
+
+      html5QrcodeScanner = new Html5Qrcode("qr-reader");
+
+      html5QrcodeScanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 250 },
+        (decodedText) => {
+          try {
+            parsedData = JSON.parse(decodedText);
+            displayData(parsedData, false);
+          } catch (e) {
+            scanResult.innerHTML = `<p>${decodedText}</p>`;
+          }
+          dataContainer.style.display = "flex";
+
+          html5QrcodeScanner.stop().then(() => {
+            qrReader.style.display = "none";
+            scanBtn.style.display = "block";
+          });
+        }
+      ).catch(err => {
+        scanResult.innerHTML = `<div style="color:red;">Camera error: ${err}</div>`;
+        scanBtn.style.display = "block";
+        qrReader.style.display = "none";
+      });
+    });
+
+    function displayData(data, editable) {
+      if (!editable) {
+        scanResult.innerHTML = `
+          <p>Child ID: ${data.childId}</p>
+          <p>Name: ${data.name}</p>
+          <p>Date of Birth: ${data.dob}</p>
+          <p>Gender: ${data.gender}</p>
+          <p>Parent Name: ${data.parent?.name}</p>
+          <p>Phone: ${data.parent?.phone}</p>
+        `;
+        editBtn.style.display = "inline-block";
+        updateBtn.style.display = "none";
+        renderVaccinationDone(false);
+      } else {
+        scanResult.innerHTML = `
+          <p>Child ID: <input id="childId" value="${data.childId}"></p>
+          <p>Name: <input id="name" value="${data.name}"></p>
+          <p>Date of Birth: <input id="dob" value="${data.dob}"></p>
+          <p>Gender: <input id="gender" value="${data.gender}"></p>
+          <p>Parent Name: <input id="parentName" value="${data.parent?.name}"></p>
+          <p>Phone: <input id="parentPhone" value="${data.parent?.phone}"></p>
+        `;
+        editBtn.style.display = "none";
+        updateBtn.style.display = "inline-block";
+      }
+    }
+
+    function renderVaccinationDone(editable) {
+      if (!editable) {
+        doneList.innerHTML = vaccinationDone.length === 0 ? "<li>No records yet</li>" : vaccinationDone.map(item => `<li>${item}</li>`).join("");
+        doneEditBtn.style.display = "inline-block";
+        doneUpdateBtn.style.display = "none";
+        newVaccinationInput.style.display = "inline-block";
+        addVaccinationBtn.style.display = "inline-block";
+      } else {
+        doneList.innerHTML = vaccinationDone.map((item, i) => 
+          `<li><input id="done-${i}" value="${item}" style="width:95%"></li>`
+        ).join("");
+        doneEditBtn.style.display = "none";
+        doneUpdateBtn.style.display = "inline-block";
+        newVaccinationInput.style.display = "none";
+        addVaccinationBtn.style.display = "none";
+      }
+    }
+
+    editBtn.addEventListener("click", () => { displayData(parsedData, true); });
+    updateBtn.addEventListener("click", () => {
+      parsedData = {
+        childId: document.getElementById("childId").value,
+        name: document.getElementById("name").value,
+        dob: document.getElementById("dob").value,
+        gender: document.getElementById("gender").value,
+        parent: {
+          name: document.getElementById("parentName").value,
+          phone: document.getElementById("parentPhone").value
+        }
+      };
+      displayData(parsedData, false);
+    });
+
+    doneEditBtn.addEventListener("click", () => { renderVaccinationDone(true); });
+    doneUpdateBtn.addEventListener("click", () => {
+      vaccinationDone = vaccinationDone.map((_, i) => document.getElementById(`done-${i}`).value);
+      renderVaccinationDone(false);
+    });
+
+    addVaccinationBtn.addEventListener("click", () => {
+      const newVac = newVaccinationInput.value.trim();
+      if (newVac) {
+        vaccinationDone.push(newVac);
+        renderVaccinationDone(false);
+        newVaccinationInput.value = "";
+      } else {
+        alert("Please enter vaccination details to add.");
+      }
+    });
+  </script>
+</body>
+</html>

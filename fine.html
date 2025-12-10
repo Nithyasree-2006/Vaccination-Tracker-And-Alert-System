@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Vaccination Tracker System</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Arial, sans-serif;
+    }
+    body {
+      position: relative;
+      min-height: 100vh;
+      min-width: 100vw;
+      overflow: hidden;
+    }
+    .bg-img {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      object-fit: cover;
+      z-index: -1;
+      pointer-events: none;
+      user-select: none;
+    }
+    .content {
+      min-height: 100vh;
+      min-width: 100vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      text-shadow: 0 0 8px #000;
+    }
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 40px;
+    }
+    .button-container {
+      display: flex;
+      gap: 20px;
+    }
+    button {
+      padding: 15px 30px;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      background-color: rgba(33,150,243,0.85);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .create-btn {
+      background-color: rgba(76,175,80,0.85);
+    }
+    .scan-btn {
+      background-color: rgba(33,150,243,0.85);
+    }
+    button:hover {
+      transform: scale(1.05);
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body>
+  <img class="bg-img" src="vaccine1.jpeg" alt="Vaccination Tracker Background">
+  <div class="content">
+    <h1>Vaccination Tracker System</h1>
+    <div class="button-container">
+      <button class="create-btn" onclick="window.location.href='fine12.html'">Create</button>
+      <button class="scan-btn" onclick="window.location.href='doc1.html'">Scan</button>
+    </div>
+  </div>
+</body>
+</html>
